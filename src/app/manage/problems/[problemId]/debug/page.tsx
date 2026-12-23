@@ -1,4 +1,5 @@
 import ProgrammingInterface from "@/features/problems/components/programming-interface";
+import { PythonRuntimeProvider } from "@/features/problems/components/python-runtime-provider";
 import { client } from "@/lib/hono";
 import { notFound } from "next/navigation";
 
@@ -10,5 +11,9 @@ export default async function ProblemDebugPage({ params }: { params: Promise<{ p
   if (!res.ok) throw new Error("Failed to fetch problem");
   const problem = await res.json();
 
-  return <ProgrammingInterface problem={problem} mode="debug" />;
+  return (
+    <PythonRuntimeProvider>
+      <ProgrammingInterface problem={problem} mode="debug" />
+    </PythonRuntimeProvider>
+  );
 }

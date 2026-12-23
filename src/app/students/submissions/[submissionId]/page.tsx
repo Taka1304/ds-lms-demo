@@ -59,7 +59,7 @@ export default async function ({ params }: { params: Promise<{ submissionId: str
         </CardContent>
       </Card>
       {submission.status === "PENDING" ? (
-        <EvaluationResultContainer submission={submission} />
+        <EvaluationResultContainer submissionId={submission.id} />
       ) : (
         <>
           {submission.TestResult.map((result, index) => (
