@@ -46,13 +46,14 @@ export const getProblem = factory.createHandlers(
           testCases: {
             where: query?.includeExamplesOnly === "true" ? { isExample: true } : undefined,
           },
-          submissions: isAdmin
-            ? true
-            : {
-                where: {
+          submissions: {
+            where: isAdmin
+              ? undefined
+              : {
                   userId: session?.user.id ?? "", // undefined だと全員の提出が返る
                 },
-              },
+            omit: { code: true, description: true }, // 一覧では使わない
+          },
         },
         where: {
           id: problem_id,

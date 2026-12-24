@@ -3,7 +3,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import ProblemCard from "@/features/courses/[courseId]/components/card-content";
 import { authOptions } from "@/lib/auth";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";
 import Image from "next/image";

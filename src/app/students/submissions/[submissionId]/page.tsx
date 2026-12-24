@@ -2,7 +2,7 @@ import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import ThemeEditor from "@/components/ui/editor";
 import EvaluationResultContainer from "@/features/problems/components/evaluation-result";
 import { TestResultItem } from "@/features/problems/components/test-result-item";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 

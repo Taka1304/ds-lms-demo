@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ThemeEditor from "@/components/ui/editor";
 import { MarkdownViewer } from "@/components/ui/markdown";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";

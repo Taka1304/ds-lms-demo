@@ -1,6 +1,6 @@
 import { Header } from "@/components/layout/header";
 import CardCarousel from "@/features/courses/components/CoursesCarousel";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 

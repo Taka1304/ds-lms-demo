@@ -4,7 +4,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { MarkdownViewer } from "@/components/ui/markdown";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import dayjs from "dayjs";
 import { cookies } from "next/headers";
 import Link from "next/link";

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/app/providers";
 import { ThemeProvider } from "@/components/layout/theme-provider";
@@ -7,12 +6,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { env } from "@/lib/env";
 import { NavigationGuardProvider } from "next-navigation-guard";
 import Script from "next/script";
-
-const notoSans = localFont({
-  src: "./fonts/NotoSansJP-Medium.ttf",
-  variable: "--font-noto-sans-jp",
-  weight: "400 700",
-});
 
 export const metadata: Metadata = {
   title: "ds-lms-demo",
@@ -26,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja" suppressHydrationWarning>
-      <body className={`${notoSans.variable} antialiased`}>
+      <body className="antialiased">
         <NavigationGuardProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <Providers>
