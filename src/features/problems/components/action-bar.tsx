@@ -25,7 +25,7 @@ interface ActionBarProps {
   isReady: boolean;
   onRunCode: () => void;
   recentHistory?: ExecutionHistory;
-  onSubmitCode?: (description: string) => Promise<void>;
+  onSubmitCode?: (description: string) => Promise<boolean>;
 }
 
 export function ActionBar({ mode, isRunning, isReady, onRunCode, recentHistory, onSubmitCode }: ActionBarProps) {
@@ -33,8 +33,17 @@ export function ActionBar({ mode, isRunning, isReady, onRunCode, recentHistory, 
   const [description, setDescription] = useState("");
   const [open, setOpen] = useState(false);
 
+  // 提出後は評価ページへ遷移するため、成功したら無効のままにして二重提出を防ぐ
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleSubmit = async () => {
-    await onSubmitCode?.(description);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    const submitted = await onSubmitCode?.(description);
+    if (!submitted) {
+      setIsSubmitting(false);
+      return;
+    }
     setDescription("");
     setOpen(false);
   };
@@ -55,7 +64,7 @@ export function ActionBar({ mode, isRunning, isReady, onRunCode, recentHistory, 
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button variant="default" size="sm" disabled={!recentHistory}>
+          <Button variant="default" size="sm" disabled={!recentHistory || isSubmitting}>
             <Send className="h-4 w-4 mr-2" />
             提出する
           </Button>
@@ -86,8 +95,8 @@ export function ActionBar({ mode, isRunning, isReady, onRunCode, recentHistory, 
             <DialogClose asChild>
               <Button variant="ghost">キャンセル</Button>
             </DialogClose>
-            <Button type="submit" onClick={handleSubmit}>
-              提出する
+            <Button type="submit" onClick={handleSubmit} disabled={isSubmitting}>
+              {isSubmitting ? "提出中..." : "提出する"}
             </Button>
           </DialogFooter>
         </DialogContent>

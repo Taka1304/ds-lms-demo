@@ -47,91 +47,64 @@ export const updateSubmission = factory.createHandlers(
     const session = c.get("session");
 
     try {
-      const upsertTestResults = TestResult.map((result) => {
-        return prisma.testResult.upsert({
-          where: {
-            submissionId_testCaseId: {
-              submissionId: submission_id,
-              testCaseId: result.testCaseId,
-            },
-          },
-          create: {
+      const where = {
+        id: submission_id,
+        userId: session.user.role === "ADMIN" ? undefined : session.user.id,
+      };
+      const submission = await prisma.submission.findFirst({ where, include: { problem: true } });
+      if (!submission) {
+        return c.json({ error: "指定された解答が見つかりませんでした" }, 404);
+      }
+
+      await prisma.$transaction(async (tx) => {
+        // 複数のタブで同時に採点されても、結果の保存と進捗の加算は1回だけにする
+        const { count } = await tx.submission.updateMany({
+          where: { ...where, status: "PENDING" },
+          data: { ...json, evaluatedAt: json.status === "EVALUATED" ? new Date() : null },
+        });
+        if (count === 0) return;
+
+        await tx.testResult.deleteMany({ where: { submissionId: submission_id } });
+        await tx.testResult.createMany({
+          data: TestResult.map((result) => ({
             testCaseId: result.testCaseId,
             submissionId: submission_id,
             status: result.status,
             actualOutput: result.output,
             errorLog: result.error ?? null,
-          },
-          update: {
-            status: result.status,
-            actualOutput: result.output,
-            errorLog: result.error ?? null,
-          },
+          })),
+        });
+        if (json.status !== "EVALUATED") return;
+
+        const { userId, problemId } = submission;
+        const { courseId } = submission.problem;
+
+        // この問題で初めて採点された提出かどうか
+        const isFirstEvaluation =
+          (await tx.submission.count({ where: { userId, problemId, status: "EVALUATED" } })) === 1;
+        if (!isFirstEvaluation) return;
+
+        // course内の全ての問題が提出されたかどうか
+        const isCompleted =
+          (await tx.problem.count({
+            where: { courseId, submissions: { some: { userId, status: "EVALUATED" } } },
+          })) === (await tx.problem.count({ where: { courseId } }));
+
+        // ユーザープログレスの更新
+        await tx.userProgress.upsert({
+          where: { userId_courseId: { userId, courseId } },
+          create: { userId, courseId, progress: 1 },
+          update: { progress: { increment: 1 }, isCompleted },
         });
       });
-      await prisma.$transaction(upsertTestResults);
 
-      const data = await prisma.submission.update({
-        where: {
-          id: submission_id,
-          userId: session.user.role === "ADMIN" ? undefined : session.user.id,
-        },
-        data: json,
-        include: {
-          problem: true,
-        },
+      const data = await prisma.submission.findUniqueOrThrow({
+        where: { id: submission_id },
+        include: { problem: true },
       });
-
-      // 初挑戦かどうか
-      const isFirstSubmission =
-        (await prisma.submission.count({
-          where: {
-            userId: session.user.id,
-            problemId: data.problemId,
-          },
-        })) === 1;
-
-      // course内の全ての問題が提出されたかどうか
-      const isCompleted =
-        (await prisma.problem.count({
-          where: {
-            courseId: data.problem.courseId,
-            submissions: {
-              some: {
-                userId: session.user.id,
-                status: "EVALUATED",
-              },
-            },
-          },
-        })) ===
-        (await prisma.problem.count({
-          where: {
-            courseId: data.problem.courseId,
-          },
-        }));
-
-      // ユーザープログレスの更新
-      if (isFirstSubmission) {
-        await prisma.userProgress.upsert({
-          where: {
-            userId_courseId: {
-              userId: session.user.id,
-              courseId: data.problem.courseId,
-            },
-          },
-          create: {
-            userId: session.user.id,
-            courseId: data.problem.courseId,
-            progress: 1,
-          },
-          update: {
-            progress: { increment: 1 },
-            isCompleted,
-          },
-        });
-      }
       return c.json(data);
     } catch (error) {
+      console.error("提出内容の更新中にエラーが発生しました:", error);
       return c.json(
         {
           error: "提出内容の更新中にエラーが発生しました",
