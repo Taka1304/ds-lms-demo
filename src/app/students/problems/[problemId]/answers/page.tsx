@@ -1,11 +1,4 @@
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import { StudentBreadcrumb } from "@/components/layout/student-breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { client } from "@/lib/hono";
@@ -42,19 +35,7 @@ export default async function ProblemAnswersPage({
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-6 flex flex-col gap-2">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href={`/students/problems/${problemId}`}>{problem.title}</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>模範解答一覧</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <StudentBreadcrumb course={problem.course} problem={problem} trail={[{ label: "模範解答一覧" }]} />
         <h1 className="text-2xl font-bold">模範解答一覧</h1>
         <p className="text-muted-foreground">問題: {problem.title}</p>
       </div>

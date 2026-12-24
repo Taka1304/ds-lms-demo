@@ -4,6 +4,7 @@ import { createFactory } from "hono/factory";
 import type { Session } from "next-auth";
 import { z } from "zod";
 import { getSession } from "~/middleware/auth";
+import { courseProblemOrderBy } from "~/utils/course-problems";
 
 type Variables = {
   session: Session;
@@ -29,6 +30,7 @@ export const getCourse = factory.createHandlers(
       const data = await prisma.course.findFirst({
         include: {
           problems: {
+            orderBy: courseProblemOrderBy,
             include: {
               tags: true,
               submissions: isAdmin
