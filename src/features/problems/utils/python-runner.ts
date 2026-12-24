@@ -39,7 +39,7 @@ __lms_reset = __lms_make_reset()
 `;
 
 /** input() に値を渡すための Service Worker を登録し、有効になるまで待つ。初回アクセスでは少し時間がかかる */
-const registerServiceWorker = async () => {
+export const registerServiceWorker = async () => {
   try {
     await navigator.serviceWorker.register("/react-py-sw.js");
   } catch (error) {
@@ -158,21 +158,37 @@ export class PythonRunner {
   }
 
   private load(): Promise<Remote<PythonWorker>> {
-    const worker = new Worker(new URL("react-py/dist/workers/python-worker", import.meta.url));
-    const python = wrap<PythonWorker>(worker);
-    let workerId = "";
+    return new Promise((resolve, reject) => {
+      let isStopped = false;
+      let cleanup = () => {};
+      this.stopRuntime = () => {
+        isStopped = true;
+        cleanup();
+        reject(new Error("Python runtime was stopped"));
+      };
 
-    // input() が呼ばれると、Service Worker から通知が届く
-    const handleInputRequest = ({ data, source }: MessageEvent) => {
-      if (data?.type !== "REACT_PY_AWAITING_INPUT" || data.id !== workerId) return;
-      source?.postMessage({ type: "REACT_PY_INPUT", id: workerId, value: this.inputs.shift() ?? "" });
-    };
-    navigator.serviceWorker.addEventListener("message", handleInputRequest);
-    navigator.serviceWorker.startMessages();
+      const initialize = async () => {
+        // Service Worker が有効になる前に作った Worker では、input() の値を受け取れない
+        await registerServiceWorker();
+        if (isStopped) return;
 
-    const initialize = async () => {
-      await Promise.all([
-        python.init(
+        const worker = new Worker(new URL("react-py/dist/workers/python-worker", import.meta.url));
+        worker.addEventListener("error", (event) => reject(new Error(event.message || "Failed to load Python")));
+        let workerId = "";
+        // input() が呼ばれると、Service Worker から通知が届く
+        const handleInputRequest = ({ data, source }: MessageEvent) => {
+          if (data?.type !== "REACT_PY_AWAITING_INPUT" || data.id !== workerId) return;
+          source?.postMessage({ type: "REACT_PY_INPUT", id: workerId, value: this.inputs.shift() ?? "" });
+        };
+        navigator.serviceWorker.addEventListener("message", handleInputRequest);
+        navigator.serviceWorker.startMessages();
+        cleanup = () => {
+          worker.terminate();
+          navigator.serviceWorker.removeEventListener("message", handleInputRequest);
+        };
+
+        const python = wrap<PythonWorker>(worker);
+        await python.init(
           proxy((message) => {
             this.stdout.push(message);
             this.onStdout?.();
@@ -182,23 +198,13 @@ export class PythonRunner {
           }),
           "standard",
           [OFFICIAL_PACKAGES, []],
-        ),
-        registerServiceWorker(),
-      ]);
-      // 提出されたコードより先に、Worker ごとに必ず実行する。失敗したときは例外になり、この Worker は使われない
-      await python.run(networkGuardCode, false);
-      await python.run(DEFINE_RESET, false);
-      return python;
-    };
-
-    return new Promise((resolve, reject) => {
-      this.stopRuntime = () => {
-        worker.terminate();
-        navigator.serviceWorker.removeEventListener("message", handleInputRequest);
-        reject(new Error("Python runtime was stopped"));
+        );
+        // 提出されたコードより先に、Worker ごとに必ず実行する。失敗したときは例外になり、この Worker は使われない
+        await python.run(networkGuardCode, false);
+        await python.run(DEFINE_RESET, false);
+        resolve(python);
       };
-      worker.addEventListener("error", (event) => reject(new Error(event.message || "Failed to load Python")));
-      initialize().then(resolve, reject);
+      initialize().catch(reject);
     });
   }
 

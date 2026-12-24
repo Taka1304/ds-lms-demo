@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { PythonRunner } from "../utils/python-runner";
+import { PythonRunner, registerServiceWorker } from "../utils/python-runner";
 
 const PythonRunnerContext = createContext<PythonRunner | null>(null);
 
@@ -17,7 +17,10 @@ export const usePythonRunner = () => {
  */
 export function PythonRuntimeProvider({ children }: { children: React.ReactNode }) {
   const [runner] = useState(() => new PythonRunner());
-  useEffect(() => () => runner.stop(), [runner]);
+  useEffect(() => {
+    registerServiceWorker(); // 有効になるまで時間がかかるため、Python を使う画面より先に登録しておく
+    return () => runner.stop();
+  }, [runner]);
   return <PythonRunnerContext.Provider value={runner}>{children}</PythonRunnerContext.Provider>;
 }
 
