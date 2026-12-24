@@ -73,14 +73,14 @@ export const adminNavItems: NavItem[] = [
   },
   {
     title: "Dashboard",
-    ja: "ダッシュボード",
+    ja: "回答状況",
     icon: Bot,
     url: "/manage/dashboard",
     defaultOpen: false,
     items: [
       {
-        title: "Top",
-        ja: "トップ",
+        title: "Submissions",
+        ja: "回答状況",
         url: "/manage/dashboard",
       },
     ],
