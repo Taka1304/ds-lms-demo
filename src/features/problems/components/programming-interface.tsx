@@ -25,9 +25,11 @@ const req = client.api.problems[":problem_id"].$get;
 type Props = {
   problem: InferResponseType<typeof req, 200>;
   mode?: "debug" | "challenge";
+  /** 画面の最上部に表示する内容 */
+  header?: React.ReactNode;
 };
 
-export default function ProgrammingInterface({ problem, mode = "challenge" }: Props) {
+export default function ProgrammingInterface({ problem, mode = "challenge", header }: Props) {
   const [consoleExpanded, setConsoleExpanded] = useState(true);
   const [activeTab, setActiveTab] = useState("split");
   const codeRef = useRef<string | null>(problem.defaultCode || null);
@@ -102,6 +104,7 @@ export default function ProgrammingInterface({ problem, mode = "challenge" }: Pr
           };
           return (
             <div className="flex h-screen max-h-screen flex-col overflow-hidden py-2">
+              {header}
               <ResizablePanelGroup direction="vertical" className="flex-1 h-full" ref={panelGroupRef}>
                 {/* 上部: 問題・エディタ領域 */}
                 <ResizablePanel defaultSize={70} minSize={30}>
