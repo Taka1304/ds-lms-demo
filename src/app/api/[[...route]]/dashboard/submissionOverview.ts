@@ -51,7 +51,7 @@ export const submissionOverview = factory.createHandlers(
       const course = courses.find(({ id }) => id === courseId);
       if (!course) {
         if (course_id) return c.json({ error: "指定されたコースが見つかりませんでした" }, 404);
-        return c.json({ courses, course: null, problems: [], learners: [], pendingSubmissionCount: 0 });
+        return c.json({ courses, course: null, problems: [], learners: [], pendingSubmissionIds: [] });
       }
 
       const submissionWhere: Prisma.SubmissionWhereInput = {

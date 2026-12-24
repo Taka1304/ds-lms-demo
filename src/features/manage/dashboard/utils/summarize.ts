@@ -91,6 +91,6 @@ export function summarizeSubmissions<P extends { id: string }, U extends { id: s
   return {
     problems: problemSummaries,
     learners,
-    pendingSubmissionCount: targets.filter((submission) => !isEvaluated(submission)).length,
+    pendingSubmissionIds: targets.filter((submission) => !isEvaluated(submission)).map((submission) => submission.id),
   };
 }

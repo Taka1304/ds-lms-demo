@@ -80,7 +80,7 @@ function AnswerCell({
   }
 
   const label = `${problemTitle}: ${answerStates[answer.state].label}、提出${answer.submitCount}回`;
-  // 未採点の提出を開くと、学習者のコードが管理者のブラウザで実行されるため、リンクにしない
+  // 提出ページを開くと採点が始まるため、未採点の間はリンクにせず、一括採点に任せる
   if (!answer.submissionId) {
     return (
       <span title={label}>

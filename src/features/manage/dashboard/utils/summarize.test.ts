@@ -29,14 +29,15 @@ describe("summarizeSubmissions", () => {
 
   it("満点がなければ、最後に採点された提出を根拠に不正解とする", () => {
     const last = submit("u1", "p1", 2, 50);
-    const { learners, pendingSubmissionCount } = summarizeSubmissions({
+    const pending = submit("u1", "p1", 3, null);
+    const { learners, pendingSubmissionIds } = summarizeSubmissions({
       problems,
       users,
-      submissions: [submit("u1", "p1", 1, 0), last, submit("u1", "p1", 3, null)],
+      submissions: [submit("u1", "p1", 1, 0), last, pending],
     });
     expect(learners[0].answers.p1).toEqual({ state: "incorrect", submitCount: 3, submissionId: last.id });
     expect(learners[0].incorrectCount).toBe(1);
-    expect(pendingSubmissionCount).toBe(1);
+    expect(pendingSubmissionIds).toEqual([pending.id]);
   });
 
   it("未採点だけの人は不正解に数えず、初回正解率の分母にも入れない", () => {
@@ -61,7 +62,7 @@ describe("summarizeSubmissions", () => {
       users,
       submissions: [submit("admin", "p1", 1, 100), submit("u1", "other", 1, null)],
     });
-    expect(result.pendingSubmissionCount).toBe(0);
+    expect(result.pendingSubmissionIds).toEqual([]);
     expect(result.problems.map((problem) => problem.submitCount)).toEqual([0, 0]);
     expect(result.learners).toHaveLength(3);
     expect(result.learners[2]).toMatchObject({ answers: {}, correctCount: 0, lastSubmittedAt: null });

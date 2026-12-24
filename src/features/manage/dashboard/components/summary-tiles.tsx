@@ -1,7 +1,8 @@
 import { Card } from "@/components/ui/card";
 import type { SubmissionOverview } from "../types";
+import { BulkGrader } from "./bulk-grader";
 
-export function SummaryTiles({ problems, learners, pendingSubmissionCount }: SubmissionOverview) {
+export function SummaryTiles({ problems, learners, pendingSubmissionIds }: SubmissionOverview) {
   const submitted = learners.filter((learner) => learner.lastSubmittedAt !== null);
   const unsubmittedCount = learners.length - submitted.length;
 
@@ -25,9 +26,9 @@ export function SummaryTiles({ problems, learners, pendingSubmissionCount }: Sub
     },
     {
       label: "未採点の提出",
-      value: pendingSubmissionCount,
+      value: pendingSubmissionIds.length,
       unit: "件",
-      note: "本人が次に学習画面を開くと採点されます",
+      action: <BulkGrader submissionIds={pendingSubmissionIds} />,
     },
   ];
 
@@ -41,6 +42,7 @@ export function SummaryTiles({ problems, learners, pendingSubmissionCount }: Sub
             <span className="ml-1 text-base font-normal">{tile.unit}</span>
           </p>
           {tile.note && <p className="text-xs text-muted-foreground">{tile.note}</p>}
+          {tile.action}
         </Card>
       ))}
     </div>
