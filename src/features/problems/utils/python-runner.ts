@@ -1,4 +1,5 @@
 import { type Remote, proxy, wrap } from "comlink";
+import { networkGuardCode } from "./network-guard";
 
 const OFFICIAL_PACKAGES = ["numpy", "pandas"];
 const SERVICE_WORKER_TIMEOUT_MS = 5_000;
@@ -184,6 +185,8 @@ export class PythonRunner {
         ),
         registerServiceWorker(),
       ]);
+      // 提出されたコードより先に、Worker ごとに必ず実行する。失敗したときは例外になり、この Worker は使われない
+      await python.run(networkGuardCode, false);
       await python.run(DEFINE_RESET, false);
       return python;
     };
