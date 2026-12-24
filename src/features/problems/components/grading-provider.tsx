@@ -122,7 +122,8 @@ type SubmissionGraderProps = {
   onFinish: (submissionId: string, title: string | null) => void;
 };
 
-function SubmissionGrader({ submissionId, onResult, onFinish }: SubmissionGraderProps) {
+/** 提出を1件ずつ採点する。画面には何も表示しない */
+export function SubmissionGrader({ submissionId, onResult, onFinish }: SubmissionGraderProps) {
   const { isReady, runTestCases } = usePythonTestRunner();
   const startedIdRef = useRef<string | null>(null);
 

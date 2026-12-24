@@ -5,10 +5,12 @@ import type { TestCase } from "@prisma/client";
 import { useEffect, useRef } from "react";
 import { usePython } from "react-py";
 import type { TestResult } from "../types";
+import { NETWORK_GUARD_READY, networkGuardCode } from "../utils/network-guard";
 
 export type TestCaseWithStringDate = ConvertDateToString<TestCase>;
 
 const READY_TIMEOUT_MS = 60_000;
+const GUARD_TIMEOUT_MS = 5_000;
 
 type RunOptions = {
   code: string;
@@ -76,10 +78,24 @@ export function usePythonTestRunner() {
     }
   };
 
+  // 通信の制限を確認できないまま提出されたコードを実行しないように、失敗したら例外を投げる
+  const applyNetworkGuard = async () => {
+    stdoutRef.current = "";
+    await runPythonRef.current(networkGuardCode);
+    const deadline = Date.now() + GUARD_TIMEOUT_MS;
+    while (stdoutRef.current.trim() !== NETWORK_GUARD_READY) {
+      assertMounted();
+      if (Date.now() > deadline) throw new Error("Failed to apply the network guard");
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+  };
+
   const runTestCases = async ({ code, testCases, timeLimit, onResult }: RunOptions): Promise<TestResult[]> => {
     const results: TestResult[] = [];
     for (const [index, testCase] of testCases.entries()) {
       await waitUntilReady();
+      // TLE で Worker が作り直されることがあるため、毎回実行する(適用済みなら何もしない)
+      await applyNetworkGuard();
 
       // 入力を設定
       nextInputRef.current = testCase.input.split(/\r\n|\n/);
