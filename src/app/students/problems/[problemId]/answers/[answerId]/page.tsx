@@ -1,15 +1,9 @@
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import { StudentBreadcrumb } from "@/components/layout/student-breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ThemeEditor from "@/components/ui/editor";
 import { MarkdownViewer } from "@/components/ui/markdown";
+import { ProblemPager } from "@/features/problems/components/problem-pager";
 import { client } from "@/lib/hono";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -40,25 +34,11 @@ export default async function AnswerDetailPage({
   return (
     <div className="container mx-auto flex flex-col gap-6 px-4 py-8">
       <div className="flex flex-col gap-2">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href={`/students/problems/${problemId}`}>{answer.problem.title}</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href={`/students/problems/${problemId}/answers`}>模範解答一覧</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{answer.title}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <StudentBreadcrumb
+          course={answer.problem.course}
+          problem={answer.problem}
+          trail={[{ label: "模範解答一覧", href: `/students/problems/${problemId}/answers` }, { label: answer.title }]}
+        />
         <h1 className="text-2xl font-bold">{answer.title}</h1>
       </div>
 
@@ -97,6 +77,7 @@ export default async function AnswerDetailPage({
           <Button variant="outline">問題に戻る</Button>
         </Link>
       </div>
+      <ProblemPager course={answer.problem.course} problemId={problemId} />
     </div>
   );
 }

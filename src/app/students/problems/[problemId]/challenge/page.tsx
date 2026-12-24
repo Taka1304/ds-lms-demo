@@ -1,3 +1,4 @@
+import { StudentBreadcrumb } from "@/components/layout/student-breadcrumb";
 import ProgrammingInterface from "@/features/problems/components/programming-interface";
 import { client } from "@/lib/hono";
 import { cookies } from "next/headers";
@@ -25,5 +26,17 @@ export default async function ({ params }: { params: Promise<{ problemId: string
   if (!res.ok) throw new Error("Failed to fetch problem");
   const problem = await res.json();
 
-  return <ProgrammingInterface problem={problem} />;
+  return (
+    <ProgrammingInterface
+      problem={problem}
+      header={
+        <StudentBreadcrumb
+          course={problem.course}
+          problem={problem}
+          trail={[{ label: "挑戦" }]}
+          className="px-4 pb-2"
+        />
+      }
+    />
+  );
 }
