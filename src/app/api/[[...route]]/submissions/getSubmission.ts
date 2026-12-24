@@ -3,7 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { createFactory } from "hono/factory";
 import type { Session } from "next-auth";
 import { z } from "zod";
-import { getSession } from "~/middleware/auth";
+import { withSession } from "~/middleware/auth";
 
 type Variables = {
   session: Session;
@@ -12,7 +12,7 @@ type Variables = {
 const factory = createFactory<{ Variables: Variables }>();
 
 export const getSubmission = factory.createHandlers(
-  getSession,
+  withSession,
   zValidator(
     "param",
     z.object({
@@ -23,7 +23,7 @@ export const getSubmission = factory.createHandlers(
     const { submission_id } = c.req.valid("param");
 
     const session = c.get("session");
-    const isAdmin = session?.user.role === "ADMIN";
+    const isAdmin = session.user.role === "ADMIN";
 
     try {
       const data = await prisma.submission.findFirst({
@@ -42,7 +42,7 @@ export const getSubmission = factory.createHandlers(
         },
         where: {
           id: submission_id,
-          userId: isAdmin ? undefined : session?.user.id,
+          userId: isAdmin ? undefined : session.user.id,
         },
       });
 

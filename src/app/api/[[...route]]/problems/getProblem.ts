@@ -50,7 +50,7 @@ export const getProblem = factory.createHandlers(
             ? true
             : {
                 where: {
-                  userId: session?.user.id,
+                  userId: session?.user.id ?? "", // undefined だと全員の提出が返る
                 },
               },
         },
