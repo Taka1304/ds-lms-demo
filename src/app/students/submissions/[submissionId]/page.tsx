@@ -1,6 +1,6 @@
 import { StudentBreadcrumb } from "@/components/layout/student-breadcrumb";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
-import ThemeEditor from "@/components/ui/editor";
+import { CodeViewer } from "@/components/ui/code-viewer";
 import EvaluationResultContainer from "@/features/problems/components/evaluation-result";
 import { ProblemPager } from "@/features/problems/components/problem-pager";
 import { TestResultItem } from "@/features/problems/components/test-result-item";
@@ -57,14 +57,7 @@ export default async function ({ params }: { params: Promise<{ submissionId: str
       <Card className="p-4 h-[300px] shrink-0 flex flex-col">
         <CardTitle className="text-lg font-bold">提出されたコード</CardTitle>
         <CardContent className="flex-1 overflow-hidden p-4">
-          <ThemeEditor
-            className="w-full h-full"
-            defaultValue={submission.code}
-            language={"python"}
-            options={{
-              readOnly: true,
-            }}
-          />
+          <CodeViewer code={submission.code} className="h-full w-full" />
         </CardContent>
       </Card>
       {submission.status === "PENDING" ? (

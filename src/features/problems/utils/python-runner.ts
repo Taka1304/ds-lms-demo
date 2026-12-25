@@ -1,7 +1,7 @@
 import { type Remote, proxy, wrap } from "comlink";
 import { networkGuardCode } from "./network-guard";
+import { createLoadPackagesCode, findPreloadedPackages } from "./python-packages";
 
-const OFFICIAL_PACKAGES = ["numpy", "pandas"];
 const SERVICE_WORKER_TIMEOUT_MS = 5_000;
 const FLUSH_TIMEOUT_MS = 1_000;
 
@@ -15,6 +15,9 @@ type PythonWorker = {
   ) => Promise<void>;
   run: (code: string, autoImportPackages: boolean) => Promise<void>;
 };
+
+/** 通信の失敗などで、コードを実行する前に止まったことを表す */
+export class PythonLoadError extends Error {}
 
 export type PythonRunResult = {
   stdout: string;
@@ -66,6 +69,7 @@ export class PythonRunner {
   private onStdout: (() => void) | null = null;
   private inputs: string[] = [];
   private stopRuntime: (() => void) | null = null;
+  private preloadedKey = "";
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -97,6 +101,17 @@ export class PythonRunner {
     this.setIsReady(false);
   }
 
+  /** 問題文や入力中のコードに NumPy や Pandas が出てきたら、実行を待たせないように先に読み込む */
+  preload(text: string) {
+    const packages = findPreloadedPackages(text);
+    const key = packages.join();
+    if (key === "" || this.preloadedKey === key) return;
+    this.preloadedKey = key;
+    this.start()
+      .then((python) => python.run(createLoadPackagesCode(packages), false))
+      .catch((error) => console.error("Error preloading packages:", error)); // 実行するときに読み込み直す
+  }
+
   /** 実行は1つずつ順に行う。時間制限は、順番が来て実行を始めてから数える */
   run(code: string, inputs: string[], timeLimit: number): Promise<PythonRunResult> {
     const result = this.lastRun.then(() => this.execute(code, inputs, timeLimit));
@@ -106,7 +121,15 @@ export class PythonRunner {
 
   private async execute(code: string, inputs: string[], timeLimit: number): Promise<PythonRunResult> {
     const runtime = this.start();
-    const python = await runtime;
+    const python = await runtime.catch((cause) => {
+      throw new PythonLoadError("Failed to load Python", { cause });
+    });
+    await python.run("__lms_reset()", false);
+    // 読み込みにかかる時間を、時間制限に含めない
+    const packages = findPreloadedPackages([code, ...inputs].join("\n"));
+    await python.run(createLoadPackagesCode(packages, code), false).catch((cause) => {
+      throw new PythonLoadError("Failed to load packages", { cause });
+    });
     await python.run("__lms_reset()", false);
     this.stdout = [];
     this.inputs = [...inputs];
@@ -115,7 +138,7 @@ export class PythonRunner {
     const timeout = new Promise<"timeout">((resolve) => {
       timer = setTimeout(() => resolve("timeout"), timeLimit);
     });
-    const finished = python.run(code, true).then(
+    const finished = python.run(code, false).then(
       () => "",
       (error) => `Traceback (most recent call last):\n${error instanceof Error ? error.message : String(error)}`,
     );
@@ -197,7 +220,7 @@ export class PythonRunner {
             workerId = info.id;
           }),
           "standard",
-          [OFFICIAL_PACKAGES, []],
+          [[], []],
         );
         // 提出されたコードより先に、Worker ごとに必ず実行する。失敗したときは例外になり、この Worker は使われない
         await python.run(networkGuardCode, false);

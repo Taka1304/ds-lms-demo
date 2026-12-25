@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { ConsoleView } from "../components/console-view";
 import { PythonExecutionProvider } from "../components/python-execution-provider";
 import { useGrading } from "./grading-provider";
+import { PythonPreloader, usePythonRunner } from "./python-runtime-provider";
 
 const req = client.api.problems[":problem_id"].$get;
 
@@ -41,10 +42,12 @@ export default function ProgrammingInterface({ problem, mode = "challenge", head
   const navGuard = useNavigationGuard({ enabled });
   const router = useRouter();
   const grading = useGrading();
+  const pythonRunner = usePythonRunner();
   const { getStartedAt, clearStartedAt } = useStartTimeTracker(problem.id, mode);
 
   const handleEditorChange = (value: string | undefined) => {
     codeRef.current = value || "";
+    pythonRunner.preload(codeRef.current);
     if (!enabled) setEnabled(true);
   };
 
@@ -95,6 +98,7 @@ export default function ProgrammingInterface({ problem, mode = "challenge", head
 
   return (
     <>
+      <PythonPreloader text={[problem.title, problem.description, problem.defaultCode].join("\n")} />
       <PythonExecutionProvider testCases={problem.testCases} timeLimit={problem.timeLimit * 1000}>
         {({ isRunning, isReady, executionHistories, activeHistoryIndex, runCode, setActiveHistoryIndex }) => {
           runCodeRef.current = () => {

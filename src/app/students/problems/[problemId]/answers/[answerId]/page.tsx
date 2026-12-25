@@ -1,7 +1,7 @@
 import { StudentBreadcrumb } from "@/components/layout/student-breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import ThemeEditor from "@/components/ui/editor";
+import { CodeViewer } from "@/components/ui/code-viewer";
 import { MarkdownViewer } from "@/components/ui/markdown";
 import { ProblemPager } from "@/features/problems/components/problem-pager";
 import { client } from "@/lib/hono-server";
@@ -59,12 +59,7 @@ export default async function AnswerDetailPage({
         </CardHeader>
         <CardContent className="flex-1 overflow-hidden p-4">
           <div className="h-[400px] w-full">
-            <ThemeEditor
-              className="h-full w-full"
-              defaultValue={answer.code}
-              language="python"
-              options={{ readOnly: true }}
-            />
+            <CodeViewer code={answer.code} className="h-full w-full" />
           </div>
         </CardContent>
       </Card>

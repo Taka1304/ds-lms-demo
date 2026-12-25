@@ -7,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { CourseProblemList } from "@/features/problems/components/course-problem-list";
 import { ProblemPager } from "@/features/problems/components/problem-pager";
+import { PythonPreloader } from "@/features/problems/components/python-runtime-provider";
 import { client } from "@/lib/hono-server";
 import dayjs from "dayjs";
 import { cookies } from "next/headers";
@@ -29,6 +30,7 @@ export default async function ProblemDetail({ params }: { params: Promise<{ prob
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <PythonPreloader text={[problem.title, problem.description, problem.defaultCode].join("\n")} />
       <StudentBreadcrumb course={problem.course} problem={problem} className="mb-4" />
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold">{problem.title}</h1>

@@ -24,11 +24,12 @@ export function PythonRuntimeProvider({ children }: { children: React.ReactNode 
   return <PythonRunnerContext.Provider value={runner}>{children}</PythonRunnerContext.Provider>;
 }
 
-/** 演習画面を開く前に、Python の読み込みを始めておく */
-export function PythonPreloader() {
+/** 演習画面を開く前に、Python と、text に出てくるパッケージの読み込みを始めておく */
+export function PythonPreloader({ text = "" }: { text?: string }) {
   const runner = usePythonRunner();
   useEffect(() => {
     runner.start().catch((error) => console.error("Error loading Python:", error));
-  }, [runner]);
+    runner.preload(text);
+  }, [runner, text]);
   return null;
 }
