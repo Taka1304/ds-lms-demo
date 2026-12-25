@@ -1,6 +1,6 @@
 import ProfilePage from "@/features/profile";
 import { authOptions } from "@/lib/auth";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import type { InferResponseType } from "hono";
 import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";

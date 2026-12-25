@@ -1,5 +1,5 @@
 import { AnswerForm } from "@/features/manage/answer/components/answer-form";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 

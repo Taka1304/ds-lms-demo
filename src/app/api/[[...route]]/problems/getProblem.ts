@@ -4,6 +4,7 @@ import { createFactory } from "hono/factory";
 import type { Session } from "next-auth";
 import { z } from "zod";
 import { getSession } from "~/middleware/auth";
+import { courseNavigationSelect } from "~/utils/course-problems";
 
 type Variables = {
   session: Session;
@@ -38,7 +39,21 @@ export const getProblem = factory.createHandlers(
       const data = await prisma.problem.findFirst({
         include: {
           course: {
-            select: { id: true, title: true },
+            select: {
+              ...courseNavigationSelect,
+              problems: {
+                ...courseNavigationSelect.problems,
+                select: {
+                  ...courseNavigationSelect.problems.select,
+                  // 問題ごとに、本人が提出済みかどうかだけを見る
+                  submissions: {
+                    where: { userId: session?.user.id ?? "" },
+                    select: { id: true },
+                    take: 1,
+                  },
+                },
+              },
+            },
           },
           createdBy: isAdmin,
           updatedBy: isAdmin,
@@ -46,13 +61,14 @@ export const getProblem = factory.createHandlers(
           testCases: {
             where: query?.includeExamplesOnly === "true" ? { isExample: true } : undefined,
           },
-          submissions: isAdmin
-            ? true
-            : {
-                where: {
+          submissions: {
+            where: isAdmin
+              ? undefined
+              : {
                   userId: session?.user.id ?? "", // undefined だと全員の提出が返る
                 },
-              },
+            omit: { code: true, description: true }, // 一覧では使わない
+          },
         },
         where: {
           id: problem_id,

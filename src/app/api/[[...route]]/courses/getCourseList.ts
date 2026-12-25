@@ -38,11 +38,14 @@ export const getCourseList = factory.createHandlers(
         },
         include: {
           problems: {
-            include: {
+            // 件数だけを使うので、問題文や提出コードは取得しない
+            select: {
               submissions: {
                 where: {
                   userId: userId,
                 },
+                select: { id: true },
+                take: 1,
               },
             },
           },

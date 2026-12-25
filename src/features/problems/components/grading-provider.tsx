@@ -122,8 +122,9 @@ type SubmissionGraderProps = {
   onFinish: (submissionId: string, title: string | null) => void;
 };
 
-function SubmissionGrader({ submissionId, onResult, onFinish }: SubmissionGraderProps) {
-  const { isReady, runTestCases } = usePythonTestRunner();
+/** 提出を1件ずつ採点する。画面には何も表示しない */
+export function SubmissionGrader({ submissionId, onResult, onFinish }: SubmissionGraderProps) {
+  const { runTestCases } = usePythonTestRunner();
   const startedIdRef = useRef<string | null>(null);
 
   const grade = async (id: string): Promise<string> => {
@@ -163,7 +164,7 @@ function SubmissionGrader({ submissionId, onResult, onFinish }: SubmissionGrader
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: 提出ごとに1回だけ採点する
   useEffect(() => {
-    if (!isReady || !submissionId || startedIdRef.current === submissionId) return;
+    if (!submissionId || startedIdRef.current === submissionId) return;
     startedIdRef.current = submissionId;
     grade(submissionId)
       .catch((error) => {
@@ -174,7 +175,7 @@ function SubmissionGrader({ submissionId, onResult, onFinish }: SubmissionGrader
         startedIdRef.current = null; // 失敗した提出をもう一度採点できるようにする
         onFinish(submissionId, title);
       });
-  }, [isReady, submissionId]);
+  }, [submissionId]);
 
   return null;
 }

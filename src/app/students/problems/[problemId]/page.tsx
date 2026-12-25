@@ -1,10 +1,14 @@
+import { StudentBreadcrumb } from "@/components/layout/student-breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { MarkdownViewer } from "@/components/ui/markdown";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { client } from "@/lib/hono";
+import { CourseProblemList } from "@/features/problems/components/course-problem-list";
+import { ProblemPager } from "@/features/problems/components/problem-pager";
+import { PythonPreloader } from "@/features/problems/components/python-runtime-provider";
+import { client } from "@/lib/hono-server";
 import dayjs from "dayjs";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -26,6 +30,8 @@ export default async function ProblemDetail({ params }: { params: Promise<{ prob
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <PythonPreloader text={[problem.title, problem.description, problem.defaultCode].join("\n")} />
+      <StudentBreadcrumb course={problem.course} problem={problem} className="mb-4" />
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold">{problem.title}</h1>
         <Link href={`/students/problems/${problemId}/answers`}>
@@ -84,16 +90,15 @@ export default async function ProblemDetail({ params }: { params: Promise<{ prob
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle className="text-xl">関連する問題</CardTitle>
+              <CardTitle className="text-xl">このコースの問題</CardTitle>
               <Separator className="my-2" />
-              {/* TODO:  */}
-              <div className="p-4 text-center text-gray-500">
-                <p>Coming Soon...</p>
-              </div>
+              <CourseProblemList problems={problem.course.problems} currentProblemId={problemId} />
             </CardHeader>
           </Card>
         </div>
       </div>
+      <Separator className="my-6" />
+      <ProblemPager course={problem.course} problemId={problemId} />
     </div>
   );
 }

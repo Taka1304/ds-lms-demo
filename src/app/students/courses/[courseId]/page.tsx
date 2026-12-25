@@ -1,9 +1,10 @@
+import { StudentBreadcrumb } from "@/components/layout/student-breadcrumb";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import ProblemCard from "@/features/courses/[courseId]/components/card-content";
 import { authOptions } from "@/lib/auth";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";
 import Image from "next/image";
@@ -48,6 +49,7 @@ export default async function ProblemList({ params }: { params: Promise<{ course
       </header>
 
       <div className="space-y-6 container mx-auto px-4 py-8">
+        <StudentBreadcrumb course={course} />
         <h2 className="text-sm font-bold">問題集の進捗状況</h2>
         <div className="flex flex-row items-center space-x-4">
           <p className="text-center min-w-36 text-xl font-bold">
