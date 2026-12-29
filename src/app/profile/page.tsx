@@ -1,13 +1,12 @@
 import ProfilePage from "@/features/profile";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { client } from "@/lib/hono-server";
 import type { InferResponseType } from "hono";
-import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 export default async function ProfilePageWrapper() {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
 
   const userId = session?.user?.id;
   if (!userId) return notFound();

@@ -3,9 +3,8 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import ProblemCard from "@/features/courses/[courseId]/components/card-content";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { client } from "@/lib/hono-server";
-import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -30,7 +29,7 @@ export default async function ProblemList({ params }: { params: Promise<{ course
   }
 
   const course = await res.json();
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   const userProblems = course.problems.map((problem) => ({
     ...problem,
     submissions: problem.submissions.filter((s) => s.userId === session?.user.id),

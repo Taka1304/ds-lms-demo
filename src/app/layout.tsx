@@ -3,9 +3,7 @@ import "./globals.css";
 import { Providers } from "@/app/providers";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { env } from "@/lib/env";
 import { NavigationGuardProvider } from "next-navigation-guard";
-import Script from "next/script";
 
 export const metadata: Metadata = {
   title: "ds-lms-demo",
@@ -30,7 +28,6 @@ export default function RootLayout({
             </Providers>
           </ThemeProvider>
         </NavigationGuardProvider>
-        <Script async src="https://cloud.umami.is/script.js" data-website-id={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} />
       </body>
     </html>
   );
