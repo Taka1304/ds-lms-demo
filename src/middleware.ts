@@ -1,5 +1,4 @@
 import { authConfig } from "@/lib/auth.config";
-import { get } from "@vercel/edge-config";
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 
@@ -12,11 +11,6 @@ export default auth(async (req) => {
     const signInUrl = new URL("/auth/signin", req.url);
     signInUrl.searchParams.set("callbackUrl", req.nextUrl.href);
     return NextResponse.redirect(signInUrl);
-  }
-  const isInMaintenanceMode = await get("maintenance_enabled");
-  if (isInMaintenanceMode) {
-    req.nextUrl.pathname = "/maintenance";
-    return NextResponse.rewrite(req.nextUrl);
   }
   if (adminPages.some((url) => req.nextUrl.pathname.startsWith(url)) && req.auth.user.role === "USER") {
     return NextResponse.redirect(new URL("/auth/forbidden", req.url));
