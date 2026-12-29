@@ -4,6 +4,7 @@ import { createFactory } from "hono/factory";
 import type { Session } from "next-auth";
 import { z } from "zod";
 import { withSession } from "~/middleware/auth";
+import { courseNavigationSelect } from "~/utils/course-problems";
 
 type Variables = {
   session: Session;
@@ -37,6 +38,7 @@ export const getSubmission = factory.createHandlers(
             include: {
               tags: true,
               testCases: true,
+              course: { select: courseNavigationSelect },
             },
           },
         },
