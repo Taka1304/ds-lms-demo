@@ -3,9 +3,8 @@ import ActivityHeatmapContainer from "@/features/dashboard/container/activity-he
 import ProgressOverviewContainer from "@/features/dashboard/container/progress-overview";
 import { RecentSubmissionsContainer } from "@/features/dashboard/container/recent-submissions";
 import { UserGreeting } from "@/features/dashboard/user-greeting";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import type { Metadata } from "next";
-import { getServerSession } from "next-auth";
 
 export const metadata: Metadata = {
   title: {
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardPage() {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">

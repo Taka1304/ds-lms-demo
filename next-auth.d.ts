@@ -14,15 +14,9 @@ declare module "next-auth" {
       displayName: string;
     } & DefaultSession["user"];
   }
-
-  interface Profile extends DefaultProfile {
-    emails?: string[];
-    given_name?: string;
-    family_name?: string;
-  }
 }
 
-declare module "next-auth/jwt" {
+declare module "@auth/core/jwt" {
   interface JWT {
     id: string;
     role: $Enums.SystemRole;
