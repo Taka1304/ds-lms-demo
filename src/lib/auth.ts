@@ -2,17 +2,10 @@ import { authConfig } from "@/lib/auth.config";
 import { prisma } from "@/lib/prisma";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import NextAuth from "next-auth";
-import { env } from "./env";
 
-// Check if the email is from the university
-const checkDomain = (email: string) => {
-  const arrowDomains = ["@planet.kanazawa-it.ac.jp", "@st.kanazawa-it.ac.jp"];
-  const arrowEmails = env.ARROW_EMAILS.split(",");
-  if (arrowEmails.includes(email)) {
-    return true;
-  }
-  return arrowDomains.some((domain) => email.endsWith(domain));
-};
+// TODO: 検証用にドメイン制限を無効化中。本番運用に戻す際は有効化する。
+// 元の実装: 大学ドメイン（@planet/@st.kanazawa-it.ac.jp）または ARROW_EMAILS に含まれるメールのみ許可
+const checkDomain = (_email: string) => true;
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
