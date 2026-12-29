@@ -1,7 +1,7 @@
+import { authConfig } from "@/lib/auth.config";
 import { prisma } from "@/lib/prisma";
-import { PrismaAdapter } from "@next-auth/prisma-adapter";
-import type { NextAuthOptions } from "next-auth";
-import AzureADProvider from "next-auth/providers/azure-ad";
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import NextAuth from "next-auth";
 import { env } from "./env";
 
 // Check if the email is from the university
@@ -14,75 +14,22 @@ const checkDomain = (email: string) => {
   return arrowDomains.some((domain) => email.endsWith(domain));
 };
 
-export const authOptions: NextAuthOptions = {
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...authConfig,
   adapter: PrismaAdapter(prisma),
-  providers: [
-    AzureADProvider({
-      tenantId: env.AZURE_AD_TENANT_ID,
-      clientId: env.AZURE_AD_CLIENT_ID,
-      clientSecret: env.AZURE_AD_CLIENT_SECRET,
-    }),
-  ],
-  session: {
-    strategy: "jwt",
-  },
   callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        token.email = user.email;
-        token.id = user.id;
-        token.role = user.role;
-        token.picture = user.image;
-        token.displayName = user.displayName || "";
-      }
-      return token;
-    },
-    async session({ session, token }) {
-      if (token) {
-        session.user.id = token.id;
-        session.user.role = token.role;
-        session.user.displayName = token.displayName;
-        session.user.image = token.picture;
-      }
-      return session;
-    },
+    ...authConfig.callbacks,
     async signIn({ profile, user, account }) {
-      const email = profile?.email ?? profile?.emails?.[0];
-      if (!email || !checkDomain(email as string)) return false;
-      if (profile && account?.provider === "azure-ad") {
-        // Entra ID の場合のみ名前と表示名の処理
-        const { given_name, family_name } = profile;
+      const email = profile?.email;
+      if (!email || !checkDomain(email)) return false;
+      if (profile && account?.provider === "microsoft-entra-id") {
+        // 名前と表示名の処理
+        const { given_name, family_name } = profile as { given_name?: string; family_name?: string };
         user.name = given_name && family_name ? `${family_name} ${given_name}` : profile.name;
-        user.displayName = profile?.name ?? "";
+        user.displayName = profile.name ?? "";
       }
 
       return true;
     },
   },
-  pages: {
-    signIn: "/auth/signin",
-    // signOut: "/auth/signout",
-    // error: "/auth/error",
-    // newUser: '/auth/new-user',
-  },
-  cookies: {
-    pkceCodeVerifier: {
-      name: "next-auth.pkce.code_verifier",
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-      },
-    },
-    state: {
-      name: "next-auth.state",
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-      },
-    },
-  },
-};
+});

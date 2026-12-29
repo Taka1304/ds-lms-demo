@@ -1,17 +1,24 @@
+import { authConfig } from "@/lib/auth.config";
 import { get } from "@vercel/edge-config";
-import { withAuth } from "next-auth/middleware";
+import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 
 const adminPages = ["/admin", "/manage"];
 
-export default withAuth(async function middleware(req) {
+const { auth } = NextAuth(authConfig);
+
+export default auth(async (req) => {
+  if (!req.auth) {
+    const signInUrl = new URL("/auth/signin", req.url);
+    signInUrl.searchParams.set("callbackUrl", req.nextUrl.href);
+    return NextResponse.redirect(signInUrl);
+  }
   const isInMaintenanceMode = await get("maintenance_enabled");
   if (isInMaintenanceMode) {
     req.nextUrl.pathname = "/maintenance";
     return NextResponse.rewrite(req.nextUrl);
   }
-  const { token } = req.nextauth;
-  if (adminPages.some((url) => req.nextUrl.pathname.startsWith(url)) && token?.role === "USER") {
+  if (adminPages.some((url) => req.nextUrl.pathname.startsWith(url)) && req.auth.user.role === "USER") {
     return NextResponse.redirect(new URL("/auth/forbidden", req.url));
   }
   return NextResponse.next();

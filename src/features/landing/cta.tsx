@@ -31,7 +31,7 @@ export default function CTA() {
             viewport={{ once: true }}
             className="space-x-4"
           >
-            <Button asChild size={"lg"} onClick={() => signIn("azure-ad", { callbackUrl: "/students" })}>
+            <Button size={"lg"} onClick={() => signIn("microsoft-entra-id", { callbackUrl: "/students" })}>
               無料で始める
             </Button>
           </motion.div>

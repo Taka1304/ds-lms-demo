@@ -1,8 +1,7 @@
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { $Enums } from "@prisma/client";
 import { createFactory } from "hono/factory";
 import type { Session } from "next-auth";
-import { getServerSession } from "next-auth";
 
 type Variables = {
   session: Session | null;
@@ -20,7 +19,7 @@ const factory = createFactory<{ Variables: Variables }>();
  * @param next - 次のミドルウェアを呼び出すための関数
  */
 export const getSession = factory.createMiddleware(async (c, next) => {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
 
   c.set("session", session);
   await next();
@@ -37,7 +36,7 @@ export const getSession = factory.createMiddleware(async (c, next) => {
  * @param next - 次のミドルウェアを呼び出すための関数
  */
 export const withSession = factory.createMiddleware(async (c, next) => {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
 
   if (!session) {
     return c.json({ error: "Unauthorized" }, 401);
@@ -58,7 +57,7 @@ export const withSession = factory.createMiddleware(async (c, next) => {
  * @param next - 次のミドルウェアを呼び出すための関数
  */
 export const withAdmin = factory.createMiddleware(async (c, next) => {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
 
   if (!session) {
     return c.json({ error: "Unauthorized" }, 401);

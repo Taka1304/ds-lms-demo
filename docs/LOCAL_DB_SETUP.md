@@ -6,7 +6,7 @@
 
 - Docker / Docker Desktop がインストールされていること
 - このリポジトリの依存関係がインストール済みであること
-  - `bun install`
+  - `pnpm install`
 
 ## 1. 環境変数の設定
 
@@ -34,7 +34,7 @@
 プロジェクトルートにある `docker-compose.yml` から、Postgres コンテナを起動します。
 
 ```bash
-bun run db:up
+pnpm db:up
 ```
 
 これにより、以下の設定でコンテナが立ち上がります。
@@ -48,7 +48,7 @@ bun run db:up
 停止したい場合は、次のコマンドを実行します。
 
 ```bash
-bun run db:down
+pnpm db:down
 ```
 
 ## 3. Prisma マイグレーションの適用
@@ -56,7 +56,7 @@ bun run db:down
 DB スキーマを最新状態にするため、Prisma のマイグレーションを適用します。
 
 ```bash
-bun run db:migrate
+pnpm db:migrate
 ```
 
 内部的には `prisma migrate dev` が実行され、`prisma/migrations` の内容が DB に反映されます。
@@ -70,7 +70,7 @@ bun run db:migrate
 バックアップ用の SQL（`prisma/seeder/seed.sql`）をそのまま流し込むため、Seeder を実行します。
 
 ```bash
-bun run db:seed
+pnpm db:seed
 ```
 
 - 内部的には、次のコマンドが呼ばれます。
@@ -79,7 +79,7 @@ bun run db:seed
 ### Seeder の前提条件
 
 - ローカル環境に Docker / Docker Compose がインストールされていること
-- `bun run db:up` で `db` サービス（Postgresコンテナ）が起動していること
+- `pnpm db:up` で `db` サービス（Postgresコンテナ）が起動していること
 - 既存データはバックアップ内容で上書きされる可能性があります
 
 バックアップSQLファイルのパス:
@@ -92,7 +92,7 @@ bun run db:seed
 DB が立ち上がり、マイグレーションと Seeder が完了したら、アプリケーションを起動します。
 
 ```bash
-bun run dev
+pnpm dev
 ```
 
 ブラウザで `http://localhost:3000` を開き、画面から動作を確認してください。
@@ -103,5 +103,5 @@ bun run dev
   - 既に別の PostgreSQL やコンテナが動いていないか確認してください。
   - 競合しているプロセスを停止するか、`docker-compose.yml` のポートを変更してください。
 - **`db:seed` 実行時に接続エラーになる**
-  - `bun run db:up` でコンテナが起動しているか確認してください。
+  - `pnpm db:up` でコンテナが起動しているか確認してください。
   - `.env` の `POSTGRES_PRISMA_URL` / `POSTGRES_URL_NON_POOLING` が正しいか確認してください。

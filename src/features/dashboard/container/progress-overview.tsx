@@ -1,10 +1,9 @@
 "use server";
 
 import { ProgressOverview } from "@/features/dashboard/progress-overview";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { client } from "@/lib/hono";
 import { AlertCircle } from "lucide-react";
-import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";
 
 const ProgressOverviewContainer = async () => {
@@ -14,7 +13,7 @@ const ProgressOverviewContainer = async () => {
   if (allCookies.length > 0) {
     headers.Cookie = allCookies.map((c) => `${c.name}=${c.value}`).join("; ");
   }
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   const res = await client.api.courses.$get(
     {
       query: {

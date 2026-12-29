@@ -1,6 +1,3 @@
-import { authOptions } from "@/lib/auth";
-import NextAuth from "next-auth";
+import { handlers } from "@/lib/auth";
 
-const handlers = NextAuth(authOptions);
-
-export { handlers as GET, handlers as POST };
+export const { GET, POST } = handlers;
