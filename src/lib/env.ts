@@ -13,7 +13,6 @@ export const env = createEnv({
     SUPABASE_URL: z.string().url(),
     SUPABASE_SERVICE_ROLE_KEY: z.string(),
     ARROW_EMAILS: z.string(),
-    EDGE_CONFIG: z.string().optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.string().url(),
@@ -30,6 +29,5 @@ export const env = createEnv({
     SUPABASE_URL: process.env.SUPABASE_URL,
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     ARROW_EMAILS: process.env.ARROW_EMAILS,
-    EDGE_CONFIG: process.env.EDGE_CONFIG,
   },
 });
