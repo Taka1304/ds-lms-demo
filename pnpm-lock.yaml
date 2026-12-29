@@ -16,7 +16,7 @@ importers:
         version: 0.4.3(hono@4.13.28)(zod@3.25.76)
       '@hookform/resolvers':
         specifier: ^5.1.1
-        version: 5.9.2(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(ajv@8.21.0)(effect@3.21.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@3.25.76)
+        version: 5.9.2(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(ajv@6.15.1)(effect@3.21.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@3.25.76)
       '@monaco-editor/react':
         specifier: ^4.6.0
         version: 4.7.0(monaco-editor@0.58.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -129,8 +129,8 @@ importers:
         specifier: 5.0.0-beta.32
         version: 5.0.0-beta.32(next@15.5.14(@babel/core@7.29.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       next-navigation-guard:
-        specifier: ^0.1.2
-        version: 0.1.2(next@15.5.14(@babel/core@7.29.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: ^0.2.0
+        version: 0.2.0(next@15.5.14(@babel/core@7.29.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4878,11 +4878,11 @@ packages:
       nodemailer:
         optional: true
 
-  next-navigation-guard@0.1.2:
-    resolution: {integrity: sha512-gh+hUMqnI9a/iQ3sxCd7aagQB0NTioe7kj7UJagVfWh+GWfyr4mErlBy2yNZk0VyXebtW86I3cP6lcwraIFhYA==}
+  next-navigation-guard@0.2.0:
+    resolution: {integrity: sha512-EnQcqJi/bcHXnirnY0TGSFkQ3Rl9ID4BZWdU2ovoWAkA72mCofI2hTcaqUUOmlSBVZp4AvSGm1kQmkOJDLrEjg==}
     peerDependencies:
       next: ^14 || ^15
-      react: ^18.3.1
+      react: ^18.0.0 || ^19.0.0 || ^19.0.0-rc
 
   next-themes@0.4.6:
     resolution: {integrity: sha512-pZvgD5L0IEvX5/9GWyHMf3m8BKiVQwsCMHfoFosXtXBMnaS0ZnIJ9ST4b4NqLVKDEm8QBxoNNGNaBv2JNF6XNA==}
@@ -7212,14 +7212,14 @@ snapshots:
       hono: 4.13.28
       zod: 3.25.76
 
-  '@hookform/resolvers@5.9.2(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(ajv@8.21.0)(effect@3.21.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@3.25.76)':
+  '@hookform/resolvers@5.9.2(@sinclair/typebox@0.27.12)(@standard-schema/spec@1.1.0)(ajv@6.15.1)(effect@3.21.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@3.25.76)':
     dependencies:
       '@standard-schema/utils': 0.3.0
       react-hook-form: 7.94.0(@types/react@19.3.4)(react@19.3.1)
     optionalDependencies:
       '@sinclair/typebox': 0.27.12
       '@standard-schema/spec': 1.1.0
-      ajv: 8.21.0
+      ajv: 6.15.1
       effect: 3.21.0
       zod: 3.25.76
 
@@ -11483,7 +11483,7 @@ snapshots:
       next: 15.5.14(@babel/core@7.29.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
-  next-navigation-guard@0.1.2(next@15.5.14(@babel/core@7.29.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+  next-navigation-guard@0.2.0(next@15.5.14(@babel/core@7.29.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
     dependencies:
       next: 15.5.14(@babel/core@7.29.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1

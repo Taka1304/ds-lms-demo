@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileQuestion } from "lucide-react";
+import { ChartColumn, FileQuestion } from "lucide-react";
 import Link from "next/link";
 
 export default function ManageTopPage() {
@@ -15,6 +15,17 @@ export default function ManageTopPage() {
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground">コース一覧とその下にある問題の一覧・編集・模範解答の管理</p>
+            </CardContent>
+          </Card>
+        </Link>
+        <Link href="/manage/dashboard">
+          <Card className="transition-colors hover:bg-muted/50">
+            <CardHeader className="flex flex-row items-center gap-2">
+              <ChartColumn className="h-8 w-8" />
+              <CardTitle>回答状況</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground">コースごとの提出状況、問題別の正解率、学習者別の進み具合の確認</p>
             </CardContent>
           </Card>
         </Link>
