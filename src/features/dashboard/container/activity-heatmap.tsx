@@ -2,7 +2,7 @@
 
 import { ActivityHeatmap } from "@/features/dashboard/activity-heatmap";
 import { auth } from "@/lib/auth";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import dayjs from "dayjs";
 import { AlertCircle } from "lucide-react";
 import { cookies } from "next/headers";

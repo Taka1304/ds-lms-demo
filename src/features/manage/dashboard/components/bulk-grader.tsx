@@ -61,14 +61,9 @@ export function BulkGrader({ submissionIds }: Props) {
       <p className="text-xs text-muted-foreground" aria-live="polite">
         採点中 {finishedCount} / {ids.length}件(このページを開いたままにしてください)
       </p>
-      <PythonRuntimeProvider>
-        {/* 前の人のコードが残した変数などの影響を受けないように、提出ごとに Python を起動し直す */}
-        <SubmissionGrader
-          key={ids[finishedCount]}
-          submissionId={ids[finishedCount]}
-          onResult={ignoreResult}
-          onFinish={handleFinish}
-        />
+      {/* 前の人のコードの影響を受けないように、提出ごとに Python を起動し直す。Python は PythonRuntimeProvider が持つ */}
+      <PythonRuntimeProvider key={ids[finishedCount]}>
+        <SubmissionGrader submissionId={ids[finishedCount]} onResult={ignoreResult} onFinish={handleFinish} />
       </PythonRuntimeProvider>
     </>
   );

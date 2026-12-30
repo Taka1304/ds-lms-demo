@@ -2,7 +2,7 @@
 
 import { ProgressOverview } from "@/features/dashboard/progress-overview";
 import { auth } from "@/lib/auth";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import { AlertCircle } from "lucide-react";
 import { cookies } from "next/headers";
 

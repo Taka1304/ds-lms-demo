@@ -1,6 +1,6 @@
 import { StudentBreadcrumb } from "@/components/layout/student-breadcrumb";
 import ProgrammingInterface from "@/features/problems/components/programming-interface";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 

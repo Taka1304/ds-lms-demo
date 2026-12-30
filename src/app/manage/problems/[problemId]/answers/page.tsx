@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import dayjs from "dayjs";
 import { ArrowLeft } from "lucide-react";
 import { cookies } from "next/headers";

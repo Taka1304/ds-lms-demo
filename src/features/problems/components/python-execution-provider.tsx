@@ -4,8 +4,10 @@ import type React from "react";
 
 import dayjs from "dayjs";
 import { useState } from "react";
+import { toast } from "sonner";
 import { type TestCaseWithStringDate, usePythonTestRunner } from "../hooks/use-python-test-runner";
 import type { ExecutionHistory, TestResult } from "../types";
+import { PythonLoadError } from "../utils/python-runner";
 
 interface PythonExecutionProviderProps {
   testCases: TestCaseWithStringDate[];
@@ -62,6 +64,7 @@ export function PythonExecutionProvider({ testCases, timeLimit, children }: Pyth
       await runTestCases({ code, testCases, timeLimit, onResult: addResult });
     } catch (error) {
       console.error("Error running test cases:", error);
+      if (error instanceof PythonLoadError) toast.error("Pythonを読み込めませんでした。通信状況を確認してください");
     }
 
     // 実行終了後に履歴を更新

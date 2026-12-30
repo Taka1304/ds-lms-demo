@@ -1,17 +1,35 @@
 "use client";
 
-import { PythonProvider } from "react-py";
-import type { Packages } from "react-py/dist/types/Packages";
+import { createContext, useContext, useEffect, useState } from "react";
+import { PythonRunner, registerServiceWorker } from "../utils/python-runner";
 
-const packages: Packages = {
-  official: ["numpy", "pandas"],
-  micropip: [],
+const PythonRunnerContext = createContext<PythonRunner | null>(null);
+
+export const usePythonRunner = () => {
+  const runner = useContext(PythonRunnerContext);
+  if (!runner) throw new Error("usePythonRunner must be used within PythonRuntimeProvider");
+  return runner;
 };
 
 /**
- * ブラウザ内 Python の共通設定。
- * react-py は標準入力の通知を1つの PythonProvider でしか受け取れないため、1画面に1つだけ置く。
+ * ブラウザ内 Python を、配下の画面で共有する。
+ * 画面を移動しても読み込み直さないように、ページではなくレイアウトに置く。
  */
 export function PythonRuntimeProvider({ children }: { children: React.ReactNode }) {
-  return <PythonProvider packages={packages}>{children}</PythonProvider>;
+  const [runner] = useState(() => new PythonRunner());
+  useEffect(() => {
+    registerServiceWorker(); // 有効になるまで時間がかかるため、Python を使う画面より先に登録しておく
+    return () => runner.stop();
+  }, [runner]);
+  return <PythonRunnerContext.Provider value={runner}>{children}</PythonRunnerContext.Provider>;
+}
+
+/** 演習画面を開く前に、Python と、text に出てくるパッケージの読み込みを始めておく */
+export function PythonPreloader({ text = "" }: { text?: string }) {
+  const runner = usePythonRunner();
+  useEffect(() => {
+    runner.start().catch((error) => console.error("Error loading Python:", error));
+    runner.preload(text);
+  }, [runner, text]);
+  return null;
 }

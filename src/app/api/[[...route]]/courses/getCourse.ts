@@ -33,13 +33,14 @@ export const getCourse = factory.createHandlers(
             orderBy: courseProblemOrderBy,
             include: {
               tags: true,
-              submissions: isAdmin
-                ? true
-                : {
-                    where: {
+              submissions: {
+                where: isAdmin
+                  ? undefined
+                  : {
                       userId: session?.user.id ?? "", // undefined だと全員の提出が返る
                     },
-                  },
+                omit: { code: true, description: true }, // 一覧では使わない
+              },
             },
           },
         },

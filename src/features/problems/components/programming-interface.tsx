@@ -13,11 +13,13 @@ import { Code, FileText, SquareSplitHorizontal } from "lucide-react";
 import { useNavigationGuard } from "next-navigation-guard";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { ImperativePanelGroupHandle } from "react-resizable-panels";
 import { toast } from "sonner";
 import { ConsoleView } from "../components/console-view";
 import { PythonExecutionProvider } from "../components/python-execution-provider";
 import { useGrading } from "./grading-provider";
+import { PythonPreloader, usePythonRunner } from "./python-runtime-provider";
 
 const req = client.api.problems[":problem_id"].$get;
 
@@ -40,10 +42,12 @@ export default function ProgrammingInterface({ problem, mode = "challenge", head
   const navGuard = useNavigationGuard({ enabled });
   const router = useRouter();
   const grading = useGrading();
+  const pythonRunner = usePythonRunner();
   const { getStartedAt, clearStartedAt } = useStartTimeTracker(problem.id, mode);
 
   const handleEditorChange = (value: string | undefined) => {
     codeRef.current = value || "";
+    pythonRunner.preload(codeRef.current);
     if (!enabled) setEnabled(true);
   };
 
@@ -68,12 +72,10 @@ export default function ProgrammingInterface({ problem, mode = "challenge", head
       const submissionId = (await res.json()).id;
       grading?.enqueue(submissionId);
       clearStartedAt();
-      setEnabled(false);
-      toast.success("提出しました! 評価ページに遷移します", { id: toastId });
-      // 1秒後に評価ページへ遷移
-      setTimeout(() => {
-        router.push(`/students/submissions/${submissionId}`);
-      }, 1000);
+      // 離脱の確認が出ないように、解除を反映してから遷移する
+      flushSync(() => setEnabled(false));
+      toast.success("提出しました!", { id: toastId });
+      router.push(`/students/submissions/${submissionId}`);
       return true;
     } catch (error) {
       toast.error("提出に失敗しました", { id: toastId });
@@ -96,6 +98,7 @@ export default function ProgrammingInterface({ problem, mode = "challenge", head
 
   return (
     <>
+      <PythonPreloader text={[problem.title, problem.description, problem.defaultCode].join("\n")} />
       <PythonExecutionProvider testCases={problem.testCases} timeLimit={problem.timeLimit * 1000}>
         {({ isRunning, isReady, executionHistories, activeHistoryIndex, runCode, setActiveHistoryIndex }) => {
           runCodeRef.current = () => {

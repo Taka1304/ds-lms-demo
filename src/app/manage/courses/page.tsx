@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import { Plus } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";

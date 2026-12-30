@@ -1,5 +1,5 @@
 import { CourseForm } from "@/features/manage/course/components/course-form";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 

@@ -53,10 +53,7 @@ const networkGuardScript = `
 })();
 `;
 
-/** 適用に成功したときの出力。react-py は実行時の例外を投げないため、この出力で成功を確かめる */
-export const NETWORK_GUARD_READY = "network guard is ready";
-
+/** 適用に失敗すると Python の例外になる */
 export const networkGuardCode = `from pyodide.code import run_js as __run_js
 __run_js(${JSON.stringify(networkGuardScript)})
-del __run_js
-print("${NETWORK_GUARD_READY}")`;
+del __run_js`;

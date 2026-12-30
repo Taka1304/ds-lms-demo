@@ -5,7 +5,7 @@ import { OverviewFilters, type OverviewQuery } from "@/features/manage/dashboard
 import { ProblemSummaryTable } from "@/features/manage/dashboard/components/problem-summary-table";
 import { SummaryTiles } from "@/features/manage/dashboard/components/summary-tiles";
 import type { SubmissionOverview } from "@/features/manage/dashboard/types";
-import { client } from "@/lib/hono";
+import { client } from "@/lib/hono-server";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
